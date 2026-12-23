@@ -143,3 +143,8 @@ python3 safari_manager.py list
 ## TL;DR for an LLM
 
 > Use `safari_manager.py` to browse Safari. Always `checkout` a window by id (or let it pick from the pool), `navigate` to your target, `wait`, then `links`/`table`/`text` to read data. `checkin` returns the window to the pool and resets it to the homepage. Never use window indices. Never close windows you didn't mean to. This avoids CAPTCHAs, avoids cross-agent collisions, and avoids the `-1700`/`-10000` AppleScript traps.
+---
+
+## Keywords
+
+safari, apple-script, osascript, automation, agents, python, macos, window-management, lease, pool, incognito, private-browsing, scraping, web-automation, browser-automation, terminal, cli, open-source
