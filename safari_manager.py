@@ -556,6 +556,34 @@ def cmd_close_all(args):
         lock.close()
 
 
+
+def cmd_upload(args):
+    """Upload a local file to a file input via System Events file picker.
+    Usage: safari_manager.py upload --id N --selector "CSS" --path /abs/path/to/file
+    Clicks the input to open the native file dialog, types the path, presses Enter.
+    """
+    if args.id not in live_window_ids():
+        print(f"GONE id={args.id}")
+        sys.exit(1)
+    sel = args.selector.replace("\\", "\\\\").replace('"', '\\"')
+    path = args.path.replace('"', '\\"')
+    js = (f"const e = document.querySelector('{sel}'); "
+          f"if(!e) throw 'no element matching {sel}'; "
+          f"e.click(); 'clicked {sel}'")
+    print(run_js(args.id, js))
+    time.sleep(1.0)
+    osa(['tell application "Safari" to activate'])
+    time.sleep(0.5)
+    osa([
+        'tell application "System Events" to tell process "Safari"',
+        f'  keystroke "{path}"',
+        '  key code 36',
+        'end tell',
+    ])
+    time.sleep(1.5)
+    print(f"UPLOAD_SENT id={args.id} path={args.path}")
+
+
 def cmd_cleanup(args):
     lock = _lock()
     try:
@@ -671,6 +699,12 @@ def main():
 
     cu = sub.add_parser("cleanup-stale")
     cu.set_defaults(func=cmd_cleanup)
+
+    up = sub.add_parser("upload")
+    up.add_argument("--id", type=int, required=True)
+    up.add_argument("--selector", required=True)
+    up.add_argument("--path", required=True)
+    up.set_defaults(func=cmd_upload)
 
     args = p.parse_args()
     args.func(args)
